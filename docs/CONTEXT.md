@@ -1,7 +1,8 @@
 # 📚 AutoCAN IDS — Contexte & Documentation du projet
 
 > Ce dossier `docs/` contient toute la documentation générée par analyse IA du projet.
-> À lire en premier pour comprendre le projet en entier.
+> Ce fichier est le **point d'entrée court**. Pour **comprendre** le projet de A à Z (problème,
+> deux moteurs, données, résultats, utilisation, limites), lire **[EXPLICATION_PROJET.md](EXPLICATION_PROJET.md)**.
 
 ---
 
@@ -13,11 +14,15 @@ autocan_app/                          ← Application de déploiement (locale)
 ├── app.py                            ← Interface Streamlit
 ├── requirements.txt                  ← Dépendances Python (scikit-learn==1.6.1 !)
 ├── lancer_app.bat                    ← Démarrage Windows en 1 clic
-├── .streamlit/config.toml            ← Upload max 500 Mo
+├── CLAUDE.md                         ← Consignes courtes pour les assistants IA
+├── .streamlit/config.toml            ← Thème clair/sombre + upload max 500 Mo
 ├── models/
 │   └── autocan_ids.joblib            ← Modèle final pré-entraîné (7.7 Mo)
+├── notebooks/                        ← Copie locale des 4 notebooks Colab
 └── docs/                             ← 📖 Ce dossier de documentation
-    ├── CONTEXT.md                    ← CE FICHIER — point d'entrée
+    ├── CONTEXT.md                    ← CE FICHIER — point d'entrée court
+    ├── EXPLICATION_PROJET.md         ← ⭐ Explication complète du projet
+    ├── README_PROJET.md              ← Présentation générale du projet
     ├── analyse_autocan_ids.md        ← Analyse détaillée de autocan_core.py
     ├── analyse_notebooks_colab.md    ← Analyse des 4 notebooks Colab
     ├── analyse_complete_colab.md     ← Résultats réels des expériences
@@ -51,6 +56,21 @@ L'interface Streamlit permet d'importer un fichier, lancer l'analyse et exporter
 
 ---
 
+## 🖥️ L'interface Streamlit (app.py)
+
+- **Barre latérale** : source « Importer » ou « Jeu HCRL local » (lit `../data/*.csv` s'il existe),
+  plage de lecture repliée (départ 1 600 000 par défaut = partie test), sensibilité
+  Sensible / Équilibré / Prudent (k = 3 / 6 / 10), réglages avancés repliés (k, seuil LOF).
+- **Accueil** : les 3 étapes, résultats HCRL, schéma de l'architecture.
+- **Après analyse** : bandeau de verdict (rouge / vert), 4 indicateurs, puis 4 onglets :
+  Vue d'ensemble (chronologie avec épisodes colorés par type + score LOF, tableau des épisodes
+  cliquable qui zoome la chronologie), Fenêtres, Évaluation (si étiquettes R/T), Exports.
+- **Lancement** : `.venv\Scripts\python.exe -m streamlit run app.py` ou `lancer_app.bat`.
+- **Déploiement** : Streamlit ne tourne pas sur Vercel (serveur WebSocket permanent requis) ;
+  utiliser Streamlit Community Cloud, Hugging Face Spaces ou Render.
+
+---
+
 ## 🔄 Enchaînement des 4 notebooks Colab
 
 ```
@@ -70,7 +90,8 @@ L'interface Streamlit permet d'importer un fichier, lancer l'analyse et exporter
 
 04_attaque_inconnue_LOF
   → Entraîne LOF sur fenêtres normales uniquement
-  → LOF >> Isolation Forest (Fuzzy inconnu : 67% vs 11%)
+  → LOF >> Isolation Forest (Fuzzy inconnu : 67.4% vs 10.8% des FENÊTRES)
+  → Au niveau ÉPISODES, le LOF détecte 48/48 attaques Fuzzy (forêt seule : 0/48)
   → Produit : autocan_ids.joblib ← MODÈLE FINAL
 ```
 
@@ -116,3 +137,7 @@ Objectifs de la fiche de cadrage : rappel ≥ 90% ✅, FA ≤ 0.05/min ✅ (pres
 3. **Le LOF est entraîné uniquement sur du trafic normal** — il ne voit jamais d'attaque
 4. **Découpage chronologique** : jamais de mélange aléatoire (60% train / 20% val / 20% test)
 5. **27 IDs CAN connus** dans le dictionnaire de référence du véhicule HCRL
+6. **Évaluation honnête** : analyser à partir de la ligne 1 600 000 (partie test). Les lignes
+   0 → 1 600 000 ont servi à l'entraînement et à la validation : les résultats y sont trop optimistes.
+7. **Fenêtres ≠ épisodes** : un rappel « fenêtres » (ex. 67 %) et un taux « épisodes » (ex. 48/48)
+   mesurent deux choses différentes, ils ne se contredisent pas.
