@@ -152,11 +152,16 @@ forêt pour simuler une attaque jamais vue.
 | Fuzzy — fenêtres détectées | 0 % | 67,4 % | 67,4 % |
 | DoS — épisodes détectés | 45 / 45 | 45 / 45 | 45 / 45 |
 | DoS — fenêtres détectées | 59,4 % | 83,0 % | 86,0 % |
+| Gear — épisodes détectés | 33 / 33 | 33 / 33 | 33 / 33 |
+| RPM — épisodes détectés | 31 / 31 | 31 / 31 | 31 / 31 |
 
 > Les deux niveaux ne se contredisent pas : le LOF ne marque pas **chaque** fenêtre d'une attaque
 > Fuzzy (67 %), mais il en marque assez pour que **chaque attaque** (épisode) soit signalée, avec un
 > délai médian de 0 ms. À titre de comparaison, Isolation Forest ne détecte que 10,8 % des fenêtres
 > Fuzzy : c'est pourquoi le LOF a été retenu.
+>
+> Pour Gear et RPM inconnues, la forêt sonne quand même, mais elle les appelle « Fuzzy » : elle détecte
+> l'injection sans donner le bon nom. Fuzzy inconnu est le seul cas où la forêt ne voit rien.
 
 ### Fusion et épisodes
 
@@ -198,6 +203,8 @@ forêt pour simuler une attaque jamais vue.
 
 ## 8. Résultats sur la partie test
 
+**Forêt seule** (notebook 03, k = 6) :
+
 | Attaque | Rappel (fenêtres) | Fausses alertes / min | Type correct |
 |---|:---:|:---:|:---:|
 | DoS | 99,4 % | 0,00 | 100 % |
@@ -205,10 +212,20 @@ forêt pour simuler une attaque jamais vue.
 | Gear | 99,7 % | 0,00 | 100 % |
 | RPM | 99,7 % | 0,00 | 100 % |
 
+**Système complet** (forêt OU LOF, ce que fait l'app) :
+
+| Attaque | Rappel (fenêtres) | Fausses alertes / min | Épisodes détectés |
+|---|:---:|:---:|:---:|
+| DoS | 99,56 % | 0,36 | 45 / 45 |
+| Fuzzy | 98,50 % | 0,16 | 48 / 48 |
+| Gear | 99,82 % | 0 | 33 / 33 |
+| RPM | 99,91 % | 0 | 31 / 31 |
+
 - **Rappel** : sur 100 fenêtres réellement attaquées, combien ont déclenché une alerte.
   Objectif de la fiche de cadrage ≥ 90 % : **atteint**.
 - **Fausses alertes par minute** : combien de fois par minute le système crie « attaque » à tort.
-  Objectif ≤ 0,05 : **atteint partout sauf Fuzzy (0,16)**, à dire honnêtement.
+  Objectif ≤ 0,05 : **atteint pour Gear et RPM**. Il est dépassé pour Fuzzy (0,16), et pour DoS (0,36)
+  dès qu'on ajoute le LOF : 2 fenêtres normales jugées bizarres. À dire honnêtement.
 - **Type correct** : quand il y a une alerte, le bon nom d'attaque est donné.
 
 ---
@@ -276,7 +293,7 @@ autocan_app/
   demanderait de réapprendre le profil normal.
 - **Attaques simples** : les attaques du jeu sont « bruyantes ». Un attaquant qui respecte parfaitement
   le rythme normal serait plus difficile à repérer.
-- **Fuzzy** dépasse un peu l'objectif de fausses alertes (0,16 / min au lieu de 0,05).
+- **Fausses alertes** : Fuzzy (0,16 / min) et DoS avec le LOF (0,36 / min) dépassent l'objectif de 0,05.
 - **Aide à la décision** : l'alerte attire l'attention, l'ingénieur conclut.
 
 ---

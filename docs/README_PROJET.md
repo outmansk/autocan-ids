@@ -81,7 +81,9 @@ Contenu du bundle :
 | Gear | **99.7%** | **0.0** | **100%** |
 | RPM | **99.7%** | **0.0** | **100%** |
 
-> Objectifs de la fiche de cadrage : rappel ≥ 90% ✅, fausses alertes ≤ 0.05/min (presque) ✅
+> Ces chiffres sont ceux de la **forêt seule**. Avec le **système complet** (forêt OU LOF, comme dans l'app), sur le même test : rappel 99,56 % / 98,50 % / 99,82 % / 99,91 % et fausses alertes 0,36 / 0,16 / 0 / 0 par minute (DoS / Fuzzy / Gear / RPM).
+>
+> Objectifs de la fiche de cadrage : rappel ≥ 90 % ✅ ; fausses alertes ≤ 0,05/min ✅ pour Gear et RPM, ❌ pour Fuzzy (0,16) et DoS (0,36 avec le LOF).
 
 ---
 

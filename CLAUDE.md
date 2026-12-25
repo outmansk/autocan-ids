@@ -1,17 +1,16 @@
-# AutoCAN IDS — consignes pour les assistants IA
+# AutoCAN IDS — consignes pour Claude Code
 
-Détecteur d'intrusions sur le bus CAN automobile : forêt aléatoire (attaques connues : DoS, Fuzzy,
-Gear, RPM) + LOF (anomalies inconnues), interface Streamlit. Projet académique, analyse hors ligne.
+Les consignes communes à tous les agents sont dans `AGENTS.md`, importé ici :
 
-- Explication complète : `docs/EXPLICATION_PROJET.md`. Point d'entrée court : `docs/CONTEXT.md`.
-- `autocan_core.py` = lecture, caractéristiques, détection. `app.py` = interface Streamlit uniquement.
-- L'entraînement se fait dans les notebooks Colab (`notebooks/`). L'app ne fait que l'inférence avec
-  `models/autocan_ids.joblib` : ne pas réentraîner ni modifier ce fichier.
-- `scikit-learn==1.6.1` est figé (version du modèle enregistré) : ne pas le mettre à jour.
-- Lancer : `.venv\Scripts\python.exe -m streamlit run app.py` (ou `lancer_app.bat`). Python 3.12, Windows.
-- Données HCRL dans `../data/*.csv` (hors dépôt, 190–240 Mo chacune). Partie test = lignes
-  1 600 000 → 2 000 000 ; avant, ce sont des données d'entraînement/validation.
-- Réglages validés : fenêtre 100 ms, k = 6, seuil LOF = 13,42.
-- Thème dans `.streamlit/config.toml` (pas de CSS). Pas de déploiement sur Vercel : Streamlit
-  Community Cloud, Hugging Face Spaces ou Render.
-- Documentation et interface en français.
+@AGENTS.md
+
+## Spécifique à Claude Code
+
+- Le second brain est dans `brain/` : commence par `brain/README.md`, puis `brain/07_etat_et_priorites.md`
+  et `brain/08_pieges.md`. Mets-le à jour en fin de session (voir « Tenir le second brain à jour »).
+- Thème de l'app dans `.streamlit/config.toml` (pas de CSS). Pas de déploiement sur Vercel :
+  Streamlit Community Cloud, Hugging Face Spaces ou Render.
+- Les copies de travail des sessions parallèles sont dans `.claude/worktrees/` (dossier ignoré par git).
+  La pile `git stash` est partagée entre elles : ne jamais faire `git stash` / `git stash pop` sans étiquette.
+- Console Windows : pour afficher des accents depuis Python, lancer avec `PYTHONIOENCODING=utf-8`
+  (avec `python -I`, cette variable est ignorée : utiliser `sys.stdout.reconfigure(encoding="utf-8")`).

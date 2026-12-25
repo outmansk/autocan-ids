@@ -1,0 +1,21 @@
+partie,fichier,méthode,X,précision,rappel,FA,FA/min
+validation,4 fichiers,Référence : plus de 198 messages / 100 ms,198,1.0,0.16332726168791742,0,0.0
+validation,4 fichiers,"Hybride forêt (k = 6) OU LOF (13,42)",198,0.9998475609756098,0.9955980570734669,1,0.05443781496105169
+validation,DoS,Référence : plus de 198 messages / 100 ms,198,1.0,0.056862745098039215,0,0.0
+validation,DoS,"Hybride forêt (k = 6) OU LOF (13,42)",198,0.9995085995085995,0.9970588235294118,1,0.18164272429414857
+validation,Fuzzy,Référence : plus de 198 messages / 100 ms,198,1.0,0.07161125319693094,0,0.0
+validation,Fuzzy,"Hybride forêt (k = 6) OU LOF (13,42)",198,1.0,0.991304347826087,0,0.0
+validation,Gear,Référence : plus de 198 messages / 100 ms,198,1.0,0.2132564841498559,0,0.0
+validation,Gear,"Hybride forêt (k = 6) OU LOF (13,42)",198,1.0,0.9978386167146974,0,0.0
+validation,RPM,Référence : plus de 198 messages / 100 ms,198,1.0,0.4348547717842324,0,0.0
+validation,RPM,"Hybride forêt (k = 6) OU LOF (13,42)",198,1.0,0.9975103734439834,0,0.0
+test,4 fichiers,Référence : plus de 198 messages / 100 ms,198,1.0,0.2173014467080012,0,0.0
+test,4 fichiers,"Hybride forêt (k = 6) OU LOF (13,42)",198,0.9995541022592153,0.9927664599940951,3,0.15953740889154835
+test,DoS,Référence : plus de 198 messages / 100 ms,198,1.0,0.05879494655004859,0,0.0
+test,DoS,"Hybride forêt (k = 6) OU LOF (13,42)",198,0.9990248659190639,0.9956268221574344,2,0.3567038577711222
+test,Fuzzy,Référence : plus de 198 messages / 100 ms,198,1.0,0.04178498985801217,0,0.0
+test,Fuzzy,"Hybride forêt (k = 6) OU LOF (13,42)",198,0.9995883079456567,0.9849898580121704,1,0.1565051931772607
+test,Gear,Référence : plus de 198 messages / 100 ms,198,1.0,0.5,0,0.0
+test,Gear,"Hybride forêt (k = 6) OU LOF (13,42)",198,1.0,0.9982456140350877,0,0.0
+test,RPM,Référence : plus de 198 messages / 100 ms,198,1.0,0.6102610261026102,0,0.0
+test,RPM,"Hybride forêt (k = 6) OU LOF (13,42)",198,1.0,0.9990999099909991,0,0.0

@@ -92,13 +92,19 @@ def window_features(df, B):
 # ---------- 3. Détection ----------
 def analyse(df, B, k=None, lof_thr=None):
     """Forêt aléatoire (attaques connues) + LOF (anomalies), décision par fenêtre."""
+    return analyse_fenetres(add_time_features(df), B, k, lof_thr)
+
+
+def analyse_fenetres(df, B, k=None, lof_thr=None, rf=None):
+    """Comme `analyse`, pour un tableau qui a déjà dt_same_id et dt_prev.
+    `rf` permet d'essayer une autre forêt (scripts d'évaluation) sans toucher au modèle."""
     k = k or B["k_rf"]
     thr = B["lof_thr"] if lof_thr is None else lof_thr
     names = B["classes"]
 
-    df = add_time_features(df)
+    df = df.sort_values("timestamp").reset_index(drop=True)
     df["w"] = ((df.timestamp - df.timestamp.min()) // B["win"]).astype(int)
-    df["pred"] = B["rf"].predict(df[B["feats_rf"]])
+    df["pred"] = (rf or B["rf"]).predict(df[B["feats_rf"]])
 
     wf = window_features(df, B)
     wf["t_start"] = df.groupby("w").timestamp.min() - df.timestamp.min()
@@ -147,3 +153,44 @@ def evaluate(wf):
             "rappel (fenêtres)": tp / (tp + fn) if tp + fn else float("nan"),
             "fausses alertes": int(fp),
             "fausses alertes / min": fp / minutes}
+
+
+# ---------- 4. Courbe précision-rappel ----------
+def score_combine(wf, k, thr):
+    """Un seul score par fenêtre pour la règle « forêt OU LOF ».
+    Fenêtre en alerte au réglage (k, thr) <=> score >= 1. Faire varier le seuil t sur ce score
+    revient à remplacer k par t·k et le seuil LOF par t·thr en même temps."""
+    lof = np.nan_to_num(wf.score_lof.to_numpy(dtype=float), posinf=1e12)
+    return np.maximum(wf.susp_rf.to_numpy() / k, lof / thr)
+
+
+def precision_rappel(alert, att):
+    alert, att = np.asarray(alert, bool), np.asarray(att) == 1
+    tp, fp, fn = (alert & att).sum(), (alert & ~att).sum(), (~alert & att).sum()
+    return (tp / (tp + fp) if tp + fp else 1.0), (tp / (tp + fn) if tp + fn else float("nan"))
+
+
+def courbe_pr(wf, k, thr):
+    """Courbe précision-rappel du score combiné, AUC-PR (précision moyenne) et point de réglage."""
+    from sklearn.metrics import average_precision_score, precision_recall_curve
+    att = wf.att.to_numpy() == 1
+    s = score_combine(wf, k, thr)
+    p, r, t = precision_recall_curve(att, s)
+    courbe = pd.DataFrame({"rappel": r[:-1], "précision": p[:-1], "t": t})
+    # garder au plus ~300 points pour l'affichage
+    if len(courbe) > 300:
+        courbe = courbe.iloc[np.unique(np.linspace(0, len(courbe) - 1, 300).astype(int))]
+    point = precision_rappel((wf.susp_rf >= k) | (wf.score_lof > thr), att)
+    return courbe.reset_index(drop=True), float(average_precision_score(att, s)), point
+
+
+def episodes_attaque(att, gap=2):
+    """Fenêtres d'attaque consécutives (au plus `gap` fenêtres sans attaque entre deux) -> [(début, fin)]
+    en positions de lignes. Même définition que le notebook 04."""
+    idx = np.flatnonzero(np.asarray(att) == 1)
+    if len(idx) == 0:
+        return []
+    coupe = np.flatnonzero(np.diff(idx) > gap + 1)
+    debuts = np.r_[idx[0], idx[coupe + 1]]
+    fins = np.r_[idx[coupe], idx[-1]]
+    return list(zip(debuts, fins))

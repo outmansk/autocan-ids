@@ -9,13 +9,14 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from autocan_core import read_can, analyse, alert_episodes, evaluate
+from autocan_core import read_can, analyse, alert_episodes, evaluate, courbe_pr, episodes_attaque
 
 st.set_page_config(page_title="AutoCAN IDS", page_icon=":material/directions_car:", layout="wide")
 
 APP_DIR = Path(__file__).parent
 MODEL_PATH = APP_DIR / "models" / "autocan_ids.joblib"
 DATA_DIR = APP_DIR.parent / "data"  # jeux HCRL locaux (optionnel)
+RES_DIR = APP_DIR / "resultats"  # sorties des scripts d'évaluation (scripts/)
 
 # Couleur fixe par type d'alerte (bandes du graphique et tableau des épisodes)
 TYPE_COLORS = {
@@ -145,7 +146,7 @@ if "res" not in st.session_state:
             (":material/upload_file:", "1. Chargez un enregistrement",
              "Un fichier .csv Car-Hacking ou .txt, depuis la barre latérale."),
             (":material/tune:", "2. Choisissez la sensibilité",
-             "« Équilibré » est le réglage validé sur le jeu de test (k = 6)."),
+             "« Équilibré » est le réglage choisi sur la validation (k = 6)."),
             (":material/play_arrow:", "3. Lancez l'analyse",
              "Verdict, chronologie des attaques, épisodes et exports."),
         ]:
@@ -155,11 +156,17 @@ if "res" not in st.session_state:
 
     st.subheader("Résultats sur le jeu de test HCRL")
     with st.container(horizontal=True):
-        st.metric("Rappel moyen (fenêtres)", "99,3 %", border=True)
-        st.metric("Fausses alertes / min", "≤ 0,16", border=True)
-        st.metric("Précision du type", "100 %", border=True)
+        st.metric("Rappel moyen (fenêtres)", "99,3 %", border=True,
+                  help="Système complet (forêt OU LOF), 4 fichiers, partie test : "
+                       "de 98,5 % (Fuzzy) à 99,9 % (RPM).")
+        st.metric("Fausses alertes / min", "0 à 0,36", border=True,
+                  help="Système complet, partie test : 0 pour Gear et RPM, 0,16 pour Fuzzy, "
+                       "0,36 pour DoS (2 erreurs du LOF). Objectif : 0,05.")
+        st.metric("Précision du type", "100 %", border=True,
+                  help="Forêt seule (notebook 03) : bon nom d'attaque pour les attaques connues.")
         st.metric("Attaque inconnue (LOF)", "100 %", border=True,
-                  help="Épisodes détectés quand l'attaque est retirée de l'apprentissage de la forêt.")
+                  help="Épisodes détectés quand l'attaque est retirée de l'apprentissage de la forêt "
+                       "(testé pour les 4 attaques).")
 
     with st.expander("Architecture à double moteur", icon=":material/account_tree:"):
         st.mermaid_chart("""
@@ -329,11 +336,84 @@ with tab_eval:
             st.metric("Rappel (fenêtres)", f"{m['rappel (fenêtres)']:.1%}", border=True)
             st.metric("Fausses alertes", fmt_int(m["fausses alertes"]), border=True)
             st.metric("Fausses alertes / min", f"{m['fausses alertes / min']:.2f}", border=True)
-        st.markdown("**Matrice de confusion (fenêtres)**")
-        st.table(pd.DataFrame(
-            {"Alerte": [int((al & att).sum()), int((al & ~att).sum())],
-             "Pas d'alerte": [int((~al & att).sum()), int((~al & ~att).sum())]},
-            index=["Attaque réelle", "Trafic normal"]))
+        ep_att = episodes_attaque(wf.att.to_numpy())
+        ep_vus = sum(bool(al[s:e + 1].any()) for s, e in ep_att)
+        with st.container(horizontal=True):
+            with st.container(border=True):
+                st.markdown("**Matrice de confusion (fenêtres)**")
+                st.table(pd.DataFrame(
+                    {"Alerte": [int((al & att).sum()), int((al & ~att).sum())],
+                     "Pas d'alerte": [int((~al & att).sum()), int((~al & ~att).sum())]},
+                    index=["Attaque réelle", "Trafic normal"]))
+            with st.container(border=True):
+                st.markdown("**Épisodes d'attaque**")
+                st.metric("Épisodes détectés", f"{ep_vus} / {len(ep_att)}",
+                          help="Fenêtres d'attaque consécutives regroupées (au plus 2 fenêtres d'écart). "
+                               "Un épisode est détecté si au moins une de ses fenêtres est en alerte.")
+                meta["evaluation"]["episodes_detectes"] = f"{ep_vus}/{len(ep_att)}"
+
+        # ---- Courbe précision-rappel du fichier analysé ----
+        st.subheader("Courbe précision-rappel")
+        if att.all() or not att.any():
+            st.info("La courbe a besoin de fenêtres normales et de fenêtres d'attaque dans le fichier.",
+                    icon=":material/info:")
+        else:
+            courbe, auc_pr, (p0, r0) = courbe_pr(wf, meta["k"], meta["seuil_lof"])
+            st.caption(
+                f"Chaque point fait varier k et le seuil LOF ensemble (k × t et seuil × t). "
+                f"Le losange est le réglage utilisé : k = {meta['k']}, seuil LOF = {meta['seuil_lof']:.2f}. "
+                f"Sur ce fichier, une courbe au hasard serait à {att.mean():.0%} de précision.")
+            with st.grid(3, gap="small"):
+                st.metric("AUC-PR", f"{auc_pr:.4f}", border=True,
+                          help="Aire sous la courbe précision-rappel (précision moyenne).")
+                st.metric("Précision au réglage", f"{p0:.2%}", border=True)
+                st.metric("Rappel au réglage", f"{r0:.2%}", border=True)
+            point = pd.DataFrame({"rappel": [r0], "précision": [p0],
+                                  "réglage": [f"k = {meta['k']}, LOF = {meta['seuil_lof']:.2f}"]})
+            base = alt.Chart(courbe).mark_line(interpolate="step-after").encode(
+                x=alt.X("rappel:Q", title="Rappel", scale=alt.Scale(zero=False)),
+                y=alt.Y("précision:Q", title="Précision", scale=alt.Scale(zero=False)),
+                tooltip=[alt.Tooltip("rappel:Q", format=".4f"), alt.Tooltip("précision:Q", format=".4f"),
+                         alt.Tooltip("t:Q", title="facteur t", format=".2f")])
+            marque = alt.Chart(point).mark_point(shape="diamond", size=200, filled=True, color="#DC2626").encode(
+                x="rappel:Q", y="précision:Q", tooltip=["réglage", alt.Tooltip("précision:Q", format=".4f"),
+                                                        alt.Tooltip("rappel:Q", format=".4f")])
+            st.altair_chart(base + marque, alt=f"Courbe précision-rappel du fichier, AUC-PR {auc_pr:.3f}")
+
+        # ---- Référence : courbe sur la validation HCRL (scripts/) ----
+        with st.expander("Courbe de référence sur la validation HCRL", icon=":material/insights:"):
+            if not (RES_DIR / "courbe_pr_validation.csv").exists():
+                st.caption("Lancez `scripts/courbe_pr_validation.py` et `scripts/reference_debit.py` "
+                           "pour afficher cette courbe.")
+            else:
+                cv = pd.read_csv(RES_DIR / "courbe_pr_validation.csv")
+                cr_path = RES_DIR / "courbe_pr_reference_validation.csv"
+                cr = pd.read_csv(cr_path) if cr_path.exists() else pd.DataFrame()
+                grille = pd.read_csv(RES_DIR / "grille_k_lof_validation.csv")
+                auc_v = pd.read_csv(RES_DIR / "auc_pr_validation.csv")
+                ret = grille[(grille.k == int(B["k_rf"])) & np.isclose(grille.seuil_lof, B["lof_thr"])].iloc[0]
+                st.caption(
+                    "Lignes 1 200 000 → 1 600 000 des 4 fichiers HCRL (fenêtres de 100 ms). "
+                    f"AUC-PR du modèle hybride : {auc_v['AUC-PR'].iloc[0]:.4f}. Réglage retenu "
+                    f"(k = 6, seuil 13,42) : précision {ret['précision']:.2%}, rappel {ret['rappel']:.2%}, "
+                    f"{ret['FA/min']:.3f} fausse alerte par minute. La référence « nombre de messages "
+                    "par fenêtre » montre qu'un simple compteur ne suffit pas.")
+                pts = []
+                for d in [cv, cr]:
+                    if len(d):
+                        idx = np.unique(np.linspace(0, len(d) - 1, 300).astype(int))
+                        pts.append(d.iloc[idx][["méthode", "rappel", "précision"]])
+                courbes = pd.concat(pts)
+                lignes = alt.Chart(courbes).mark_line(interpolate="step-after").encode(
+                    x=alt.X("rappel:Q", title="Rappel"), y=alt.Y("précision:Q", title="Précision"),
+                    color=alt.Color("méthode:N", title=None, legend=alt.Legend(orient="bottom")))
+                marque = alt.Chart(pd.DataFrame([ret])).mark_point(
+                    shape="diamond", size=200, filled=True, color="#DC2626").encode(
+                    x="rappel:Q", y="précision:Q",
+                    tooltip=["k", "seuil_lof", alt.Tooltip("précision:Q", format=".4f"),
+                             alt.Tooltip("rappel:Q", format=".4f"), alt.Tooltip("FA/min:Q", format=".3f")])
+                st.altair_chart(lignes + marque,
+                                alt="Validation HCRL : le modèle hybride domine la référence par nombre de messages")
 
 # ---- Exports ----
 with tab_exports:

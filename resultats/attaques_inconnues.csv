@@ -1,0 +1,10 @@
+attaque inconnue,méthode,précision,rappel,FA,FA/min,épisodes,épisodes détectés,délai médian (ms)
+Gear,Forêt sans cette attaque,1.0,0.9912280701754386,0,0.0,33,33,0.0
+Gear,LOF (trafic normal seul),1.0,0.9973684210526316,0,0.0,33,33,0.0
+Gear,Hybride forêt OU LOF,1.0,0.9973684210526316,0,0.0,33,33,0.0
+RPM,Forêt sans cette attaque,1.0,0.9972997299729973,0,0.0,31,31,0.0
+RPM,LOF (trafic normal seul),1.0,0.9990999099909991,0,0.0,31,31,0.0
+RPM,Hybride forêt OU LOF,1.0,0.9990999099909991,0,0.0,31,31,0.0
+Fuzzy,Forêt sans cette attaque,0.0,0.0,1,0.1565051931772607,48,0,
+Fuzzy,LOF (trafic normal seul),1.0,0.6742393509127789,0,0.0,48,48,0.0
+Fuzzy,Hybride forêt OU LOF,0.9993986770895971,0.6742393509127789,1,0.1565051931772607,48,48,0.0

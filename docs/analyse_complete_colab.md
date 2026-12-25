@@ -192,7 +192,7 @@ Tu as testé ce qui se passe si on enlève une attaque de l'entraînement pour s
 
 ### ⑤ Résultats finaux (3 min)
 - Montrer `confusion_multiclasse_B_sans_octets.png`
-- **Rappel $\ge 99\%$ sur les 4 attaques, 0 FA/min sauf Fuzzy (0.16)**
+- **Rappel ≥ 98 % sur les 4 attaques. Forêt seule : 0 FA/min sauf Fuzzy (0,16). Système complet (avec le LOF) : DoS 0,36 FA/min, Fuzzy 0,16, Gear et RPM 0**
 
 ### ⑥ Test attaque inconnue + LOF (2 min)
 - Montrer `attaque_inconnue_v2.png` issue du [Notebook 04](https://colab.research.google.com/drive/1ym25VoVvCu70f90-o70Pc3CdLWhWgr7d)

@@ -1,0 +1,8 @@
+fichier,score,AUC-PR
+4 fichiers,Hybride forêt OU LOF (score combiné),0.999921384290274
+4 fichiers,Forêt seule (nb de messages suspects),0.9999376069318331
+4 fichiers,LOF seul (score LOF),0.9996504750392881
+DoS,Hybride forêt OU LOF (score combiné),0.9997985640119862
+Fuzzy,Hybride forêt OU LOF (score combiné),0.9999333210609501
+Gear,Hybride forêt OU LOF (score combiné),0.9999442793636697
+RPM,Hybride forêt OU LOF (score combiné),0.9999477294579995

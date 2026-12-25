@@ -259,7 +259,7 @@ Fuzzy 0  190.6   25.1       0.0       0.0
 
 **② Entraîne le LOF uniquement sur les fenêtres normales**
 ```python
-# 2,375,274 messages normaux → 12,963 fenêtres normales uniques
+# 2,375,274 messages normaux → 12,963 fenêtres normales (44,2 % de doublons) → 7,236 fenêtres uniques dans le modèle final
 lof = LocalOutlierFactor(n_neighbors=30, novelty=True).fit(scaler.transform(Xn))
 ```
 > Le LOF ne voit **jamais** d'attaque à l'entraînement → détection purement comportementale.

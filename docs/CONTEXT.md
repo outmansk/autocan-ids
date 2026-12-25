@@ -1,6 +1,9 @@
 # 📚 AutoCAN IDS — Contexte & Documentation du projet
 
 > Ce dossier `docs/` contient toute la documentation générée par analyse IA du projet.
+> **Agents IA : commencez par [`AGENTS.md`](../AGENTS.md) et le second brain [`brain/`](../brain/README.md),
+> qui est la source de vérité (chiffres vérifiés et sourcés, état, pièges).**
+>
 > Ce fichier est le **point d'entrée court**. Pour **comprendre** le projet de A à Z (problème,
 > deux moteurs, données, résultats, utilisation, limites), lire **[EXPLICATION_PROJET.md](EXPLICATION_PROJET.md)**.
 
@@ -92,6 +95,8 @@ L'interface Streamlit permet d'importer un fichier, lancer l'analyse et exporter
   → Entraîne LOF sur fenêtres normales uniquement
   → LOF >> Isolation Forest (Fuzzy inconnu : 67.4% vs 10.8% des FENÊTRES)
   → Au niveau ÉPISODES, le LOF détecte 48/48 attaques Fuzzy (forêt seule : 0/48)
+  → Les 4 attaques ont été testées comme inconnues : DoS 45/45, Gear 33/33, RPM 31/31 épisodes
+    (pour Gear et RPM, la forêt sonne mais les appelle « Fuzzy »)
   → Produit : autocan_ids.joblib ← MODÈLE FINAL
 ```
 
@@ -106,7 +111,9 @@ L'interface Streamlit permet d'importer un fichier, lancer l'analyse et exporter
 | Gear | **99.7%** | **0.0** | 100% |
 | RPM | **99.7%** | **0.0** | 100% |
 
-Objectifs de la fiche de cadrage : rappel ≥ 90% ✅, FA ≤ 0.05/min ✅ (presque pour Fuzzy)
+Ces chiffres sont ceux de la **forêt seule** (notebook 03). Avec le **système complet** (forêt OU LOF, comme dans l'app), sur le même test : rappel 99,56 % / 98,50 % / 99,82 % / 99,91 % et fausses alertes 0,36 / 0,16 / 0 / 0 par minute (DoS / Fuzzy / Gear / RPM).
+
+Objectifs de la fiche de cadrage : rappel ≥ 90 % ✅ ; fausses alertes ≤ 0,05/min ✅ pour Gear et RPM, ❌ pour Fuzzy (0,16) et DoS (0,36 avec le LOF). Détails et sources : `brain/05_resultats.md`.
 
 ---
 
