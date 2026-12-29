@@ -37,6 +37,16 @@ vérifications faites avec `analyse()` (2026-12-08 et 2026-12-24).
 Sur les attaques connues, la forêt fait presque tout le travail. Le LOF rattrape quelques fenêtres,
 surtout au début des attaques. De vrais exemples sont dans `docs/EXEMPLES_REELS_FORET_LOF.md`.
 
+**Épisodes d'alerte affichés par l'app** (tranche lue comme l'app, k = 6, seuil 13,42 ; colonne
+« Vérification », calcul `autocan_core.verifier_episodes`, vérifié le 2026-12-29) :
+
+| Fichier | Épisodes d'alerte | Dont fausses alertes |
+|---|---:|---:|
+| DoS | 46 | 1 (t = 86,1 s, LOF seul ; l'autre fenêtre fausse, à 227,9 s, est collée à une attaque) |
+| Fuzzy | 48 | 0 (sa fenêtre fausse est collée à une attaque) |
+| Gear | 33 | 0 |
+| RPM | 32 | 1 (t = 0, défaut de démarrage, voir `08_pieges.md`) |
+
 ## B. Forêt seule sur le test (notebook 03, k = 6)
 
 | Attaque | Rappel (fenêtres) | Fausses alertes / min | Type correct |

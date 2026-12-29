@@ -144,6 +144,17 @@ def alert_episodes(wf, win, gap=2):
     return ep[cols].round(3).reset_index(drop=True)
 
 
+def verifier_episodes(wf, gap=2):
+    """Pour chaque épisode d'alerte (même découpage et même ordre que `alert_episodes`) :
+    True si au moins une de ses fenêtres en alerte est étiquetée attaque (vraie attaque),
+    False sinon (fausse alerte). Demande les étiquettes R/T (colonne `att`)."""
+    a = wf[wf.alert]
+    if a.empty:
+        return np.array([], dtype=bool)
+    grp = (a.index.to_series().diff() > gap + 1).cumsum()
+    return (a.groupby(grp)["att"].max() == 1).to_numpy()
+
+
 def evaluate(wf):
     """Métriques si le fichier contient les étiquettes R/T."""
     att, al = wf.att.to_numpy() == 1, wf.alert.to_numpy()

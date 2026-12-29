@@ -1,6 +1,11 @@
 [server]
 maxUploadSize = 500
 
+# Masque les options de développement (bouton « Deploy », relancer, vider le cache) ;
+# le menu garde l'impression et le choix du thème clair ou sombre.
+[client]
+toolbarMode = "viewer"
+
 # Thème AutoCAN IDS : clair / sombre au choix (menu Paramètres), padding compact.
 [theme]
 showWidgetBorder = true

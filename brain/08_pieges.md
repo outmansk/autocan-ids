@@ -40,4 +40,19 @@
   `.docx` → PDF possible via Word (PowerShell, objet COM).
 - Les copies de travail des sessions parallèles sont dans `.claude/worktrees/` (ignoré par git) ;
   `git stash` est partagé entre elles.
+- **Graphiques Altair dans Streamlit** (vu le 2026-12-29) : deux graphiques empilés (`vconcat`) en
+  largeur « container » dépassent de leur cadre de la largeur des axes ; des plages fixes en pixels
+  (`scale.range`) sur l'axe vertical donnent un graphique **vide** une fois ajusté à la page. Solution
+  retenue : une seule échelle de 0 à 1 partagée (D19).
+- **AppTest** : lancer `AppTest.from_file` avec un chemin **absolu** vers `app.py`, sinon `DATA_DIR`
+  (calculé depuis `__file__`) est faux et le choix « Jeu HCRL local » disparaît.
+- Espace fine insécable (U+202F) presque invisible dans les petits tableaux (police Inter) : utiliser
+  l'espace insécable normale (U+00A0) entre les milliers.
+- Mise en forme (`Styler`) sur un `st.dataframe` de plusieurs milliers de lignes : +0,5 s à chaque
+  réaffichage. La réserver aux petites vues.
+- Serveur Streamlit sous Windows : `ConnectionResetError: [WinError 10054]` dans les journaux quand un
+  onglet se ferme brusquement. Bruit de Windows (asyncio), pas une erreur de l'app.
+- Navigateur intégré de Claude : ses outils d'inspection (`find`, `read_page`) affichent une erreur
+  `getComputedStyle` sur les composants `st.components.v2`. Ce n'est pas l'app : vérifier la console
+  dans un onglet neuf, sans ces outils.
 - **Le dépôt est public** : rien de privé dans le code, les docs ou ce second brain.

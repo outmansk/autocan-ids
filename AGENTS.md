@@ -43,6 +43,7 @@ fenêtres de 100 ms anormales (attaques inconnues). Le système sonne si l'un de
 |---|---|
 | `autocan_core.py` | lecture des fichiers, caractéristiques, détection, évaluation |
 | `app.py` | interface Streamlit uniquement |
+| `composants/` | composants d'interface sur mesure (animation 3D de l'accueil) |
 | `models/autocan_ids.joblib` | modèle final : forêt + LOF + réglages (ne pas toucher) |
 | `notebooks/01` → `04` | entraînement et expériences (Google Colab) |
 | `scripts/`, `resultats/` | évaluations reproductibles en local et leurs résultats |

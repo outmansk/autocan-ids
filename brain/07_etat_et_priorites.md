@@ -1,6 +1,6 @@
 # 07 — État et priorités
 
-État au **2026-12-25**. Échéance : moins d'une semaine au 2026-12-24. Avancement global estimé par l'équipe : 75 %
+État au **2026-12-29**. Échéance : moins d'une semaine au 2026-12-24. Avancement global estimé par l'équipe : 75 %
 (rapport hebdomadaire du 2026-12-16).
 
 ## État par point de la grille de l'encadrante
@@ -31,10 +31,29 @@
 | 6. Journal des essais | ✅ `06_decisions.md`, `10_journal.md` ; ⚠️ à résumer dans les rendus | — |
 | 3 questions | ✅ référence battue (99,3 % contre 22 %), IC 95 % ≥ 97,7 % par épisode, erreurs surtout de fenêtrage et de LOF | `05_resultats.md` E, F, G |
 
-**Application** : environ 70 % selon l'équipe. Courbe précision-rappel ajoutée dans l'onglet
+**Application** : environ 85 % selon l'équipe (2026-12-28). Courbe précision-rappel ajoutée dans l'onglet
 Évaluation, vérifiée dans un navigateur le 2026-12-25 (fichier DoS : 99,6 % des fenêtres, 0,36 fausse
 alerte / min, 45 / 45 épisodes, AUC-PR du fichier 0,9997). L'indicateur de l'écran d'accueil est
 corrigé le 2026-12-25 (« 0 à 0,36 » fausse alerte / min au lieu de « ≤ 0,16 »).
+
+Tableau de bord, 2026-12-29 (branche `claude/dashboard-dfd267`, **commité**, ni fusionné dans `main`
+ni poussé). 5 améliorations proposées après un tour complet ; l'utilisateur a choisi la
+4, la 1 et la 3, plus une animation 3D :
+- ✅ Accueil : voiture 3D animée (bus CAN, faux message entré par la prise OBD-II et repéré), maquettée
+  d'abord dans Claude Design (maquette privée, lien donné à l'utilisateur), puis intégrée (`composants/`).
+  Enrichie le même jour : intro, sol, phares, onde d'alerte, bande « fenêtres de 100 ms », rotation à
+  la souris, noms des calculateurs au survol.
+- ✅ (1) Chaque épisode est marqué « vraie attaque » ou « fausse alerte » (fichiers étiquetés) ; le
+  verdict donne les deux nombres ; ▼ sur le graphique ; vue « Erreurs seulement » dans Fenêtres.
+- ✅ (3) Bilan détaillé de la partie test sur l'accueil : tableau par fichier, référence battue,
+  incertitude, Fuzzy inconnue. Chiffres lus dans `resultats/`.
+- ✅ (4) Nombres au format français, chronologie qui tient dans son cadre, sélection remise à zéro à
+  chaque analyse, barre latérale plus large (les 3 sensibilités sur une ligne), « Deploy » masqué,
+  courbe de référence en deux couleurs, « Rappel moyen » renommé « Rappel global », avertissement de
+  la console supprimé.
+- ⏳ Proposées mais pas choisies : (2) fiche « Que s'est-il passé ? » au clic sur un épisode ;
+  (5) mots techniques expliqués à l'écran. Autres idées : démo en un clic, mise à jour des résultats
+  dès qu'on change la sensibilité, exports CSV pour Excel en français.
 
 ## Branches et copies de travail (2026-12-25)
 
@@ -44,6 +63,7 @@ corrigé le 2026-12-25 (« 0 à 0,36 » fausse alerte / min au lieu de « ≤ 0,
 | `claude/fervent-joliot-9129fe` | la branche de développement | fusionnée dans `main` le 2026-12-25 ; sa copie de travail peut être supprimée |
 | `claude/amazing-boyd-71ba59` | README réécrit en français simple | **non commité** ; contient encore la phrase fausse sur Gear et RPM ; sa session attend la confirmation de l'utilisateur |
 | `claude/busy-golick-5087ed`, `claude/quirky-rhodes-885556` | rien | copies vides, à supprimer |
+| `claude/dashboard-dfd267` | tableau de bord : animation 3D de l'accueil, vraie / fausse alerte, bilan détaillé, corrections d'affichage (2026-12-29) | **commité le 2026-12-29**, pas encore fusionné dans `main` ni poussé ; config `autocan-dashboard` (port 8767) dans son `.claude/launch.json` |
 
 Le dossier principal contient aussi `docs/verification_autocan_v1.csv`, non suivi par git : la
 vérification des chiffres de l'app, dont le second test RPM.
@@ -73,7 +93,8 @@ vérification des chiffres de l'app, dont le second test RPM.
 **P3 — Si le temps le permet**
 8. Corriger la fausse alerte de démarrage (voir `08_pieges.md`), en mesurant l'effet sur la validation.
 9. Fixer une version minimale de Streamlit dans `requirements.txt` : l'app utilise des fonctions récentes
-   (`st.space`, `st.badge`, conteneurs horizontaux…).
+   (`st.space`, `st.badge`, conteneurs horizontaux, et depuis le 2026-12-29 `st.components.v2`, une
+   largeur de barre latérale en pixels, `st.table(hide_index=…)`). Testé avec Streamlit 1.67.0.
 10. Mettre l'app en ligne (Streamlit Community Cloud) pour une démonstration. Seul le mode « Importer »
     marchera, car les CSV ne sont pas dans le dépôt.
 
@@ -89,4 +110,7 @@ vérification des chiffres de l'app, dont le second test RPM.
 - Le mail de correction sur Gear et RPM a-t-il été envoyé ?
 - Avis de l'encadrante sur la métrique principale et sur la mesure de l'incertitude (demandé dans le
   rapport du 2026-12-16) ?
-- Que manque-t-il à l'interface (les 30 % restants) selon l'équipe ?
+- Que manque-t-il à l'interface selon l'équipe ? En partie répondu le 2026-12-28 (5 propositions, 3 faites
+  le 2026-12-29) : reste-t-il autre chose avant la soutenance ?
+- Fusionner la branche `claude/dashboard-dfd267` dans `main` et la pousser sur GitHub ? (à la demande
+  de l'utilisateur seulement)
