@@ -1,7 +1,7 @@
 # 07 — État et priorités
 
-État au **2026-12-29**. Échéance : moins d'une semaine au 2026-12-24. Avancement global estimé par l'équipe : 75 %
-(rapport hebdomadaire du 2026-12-16).
+État au **2026-12-29**. Échéance : moins d'une semaine au 2026-12-24. Avancement global estimé : 75 % au rapport du
+2026-12-16, 85 % au rapport de la semaine du 21 décembre (estimation à confirmer par l'équipe).
 
 ## État par point de la grille de l'encadrante
 
@@ -36,8 +36,8 @@
 alerte / min, 45 / 45 épisodes, AUC-PR du fichier 0,9997). L'indicateur de l'écran d'accueil est
 corrigé le 2026-12-25 (« 0 à 0,36 » fausse alerte / min au lieu de « ≤ 0,16 »).
 
-Tableau de bord, 2026-12-29 (branche `claude/dashboard-dfd267`, **commité**, ni fusionné dans `main`
-ni poussé). 5 améliorations proposées après un tour complet ; l'utilisateur a choisi la
+Tableau de bord, 2026-12-29 (branche `claude/dashboard-dfd267`, fusionnée dans `main` et poussée sur
+GitHub le 2026-12-29, commit bcba4ac). 5 améliorations proposées après un tour complet ; l'utilisateur a choisi la
 4, la 1 et la 3, plus une animation 3D :
 - ✅ Accueil : voiture 3D animée (bus CAN, faux message entré par la prise OBD-II et repéré), maquettée
   d'abord dans Claude Design (maquette privée, lien donné à l'utilisateur), puis intégrée (`composants/`).
@@ -63,7 +63,7 @@ ni poussé). 5 améliorations proposées après un tour complet ; l'utilisateur 
 | `claude/fervent-joliot-9129fe` | la branche de développement | fusionnée dans `main` le 2026-12-25 ; sa copie de travail peut être supprimée |
 | `claude/amazing-boyd-71ba59` | README réécrit en français simple | **non commité** ; contient encore la phrase fausse sur Gear et RPM ; sa session attend la confirmation de l'utilisateur |
 | `claude/busy-golick-5087ed`, `claude/quirky-rhodes-885556` | rien | copies vides, à supprimer |
-| `claude/dashboard-dfd267` | tableau de bord : animation 3D de l'accueil, vraie / fausse alerte, bilan détaillé, corrections d'affichage (2026-12-29) | **commité le 2026-12-29**, pas encore fusionné dans `main` ni poussé ; config `autocan-dashboard` (port 8767) dans son `.claude/launch.json` |
+| `claude/dashboard-dfd267` | tableau de bord : animation 3D de l'accueil, vraie / fausse alerte, bilan détaillé, corrections d'affichage (2026-12-29) | fusionnée dans `main` et poussée le 2026-12-29 (commit bcba4ac) ; config `autocan-dashboard` (port 8767) dans son `.claude/launch.json` |
 
 Le dossier principal contient aussi `docs/verification_autocan_v1.csv`, non suivi par git : la
 vérification des chiffres de l'app, dont le second test RPM.
@@ -112,5 +112,3 @@ vérification des chiffres de l'app, dont le second test RPM.
   rapport du 2026-12-16) ?
 - Que manque-t-il à l'interface selon l'équipe ? En partie répondu le 2026-12-28 (5 propositions, 3 faites
   le 2026-12-29) : reste-t-il autre chose avant la soutenance ?
-- Fusionner la branche `claude/dashboard-dfd267` dans `main` et la pousser sur GitHub ? (à la demande
-  de l'utilisateur seulement)
